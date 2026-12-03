@@ -76,6 +76,18 @@
   }
   button:active { opacity: 0.85; }
   .done { color: #6d28d9; font-weight: 600; }
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    padding: 12px;
+    border: 1px solid #e8e2d9;
+    border-radius: 10px;
+    background: #faf7f2;
+    color: #1c1a17;
+    resize: vertical;
+  }
 </style>
 </head>
 <body>
@@ -84,6 +96,12 @@
   <p id="message">This page shows your PostFlow connection code after you approve the sign-in.</p>
   <div id="output" style="display:none"></div>
   <button id="copyBtn" style="display:none">Copy code</button>
+  <div id="pasteArea" style="margin-top:24px; border-top:1px solid #e8e2d9; padding-top:20px;">
+    <p style="margin-bottom:10px;">Or paste a code here to see it big:</p>
+    <textarea id="pasteBox" rows="3" placeholder="Paste the code here"></textarea>
+    <div style="height:12px"></div>
+    <button id="showBtn" type="button">Show it big</button>
+  </div>
 </div>
 <script>
   (function () {
@@ -94,34 +112,52 @@
     var message = document.getElementById("message");
     var output = document.getElementById("output");
     var copyBtn = document.getElementById("copyBtn");
+    var pasteBox = document.getElementById("pasteBox");
+    var showBtn = document.getElementById("showBtn");
+    var currentCode = code || "";
 
-    if (code) {
+    function showCode(value) {
+      currentCode = value;
       message.textContent = "Copy this code, then open PostFlow, go to Channels, open the channel and choose Connect, and paste the code to finish connecting.";
       output.className = "code-box";
-      output.textContent = code;
+      output.textContent = value;
       output.style.display = "block";
+      copyBtn.textContent = "Copy code";
       copyBtn.style.display = "inline-block";
-      copyBtn.addEventListener("click", function () {
-        var done = function () {
-          copyBtn.textContent = "Copied";
-          copyBtn.classList.add("done");
-          copyBtn.style.background = "#e9e4fb";
-          copyBtn.style.color = "#6d28d9";
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).then(done, function () { fallbackCopy(); });
-        } else {
-          fallbackCopy();
-        }
-        function fallbackCopy() {
-          var ta = document.createElement("textarea");
-          ta.value = code;
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand("copy"); done(); } catch (e) {}
-          document.body.removeChild(ta);
-        }
-      });
+    }
+
+    function copyCurrent() {
+      var done = function () {
+        copyBtn.textContent = "Copied";
+        copyBtn.classList.add("done");
+        copyBtn.style.background = "#e9e4fb";
+        copyBtn.style.color = "#6d28d9";
+      };
+      function fallbackCopy() {
+        var ta = document.createElement("textarea");
+        ta.value = currentCode;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentCode).then(done, function () { fallbackCopy(); });
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    copyBtn.addEventListener("click", copyCurrent);
+
+    showBtn.addEventListener("click", function () {
+      var v = pasteBox.value.trim();
+      if (!v) return;
+      showCode(v);
+    });
+
+    if (code) {
+      showCode(code);
     } else if (error) {
       message.textContent = "The sign-in did not complete.";
       output.className = "error-box";
