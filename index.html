@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostFlow — Connection Code</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #faf7f2;
+    color: #1c1a17;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+  .card {
+    width: 100%;
+    max-width: 560px;
+    background: #ffffff;
+    border: 1px solid #e8e2d9;
+    border-radius: 16px;
+    padding: 32px 28px;
+    box-shadow: 0 8px 30px rgba(28, 26, 23, 0.06);
+    text-align: center;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  p {
+    margin: 0 0 20px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #5a564f;
+  }
+  .code-box {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 15px;
+    line-height: 1.5;
+    word-break: break-all;
+    background: #faf7f2;
+    border: 1px solid #e8e2d9;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 0 0 20px;
+    text-align: left;
+  }
+  .error-box {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-word;
+    background: #fdf0ef;
+    border: 1px solid #f0c6c2;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 0 0 20px;
+    text-align: left;
+    color: #7a2e2a;
+  }
+  button {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: #6d28d9;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 28px;
+    cursor: pointer;
+  }
+  button:active { opacity: 0.85; }
+  .done { color: #6d28d9; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <h1>PostFlow</h1>
+  <p id="message">This page shows your PostFlow connection code after you approve the sign-in.</p>
+  <div id="output" style="display:none"></div>
+  <button id="copyBtn" style="display:none">Copy code</button>
+</div>
+<script>
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var code = params.get("code");
+    var error = params.get("error");
+    var errorDescription = params.get("error_description");
+    var message = document.getElementById("message");
+    var output = document.getElementById("output");
+    var copyBtn = document.getElementById("copyBtn");
+
+    if (code) {
+      message.textContent = "Copy this code, then open PostFlow, go to Channels, open the channel and choose Connect, and paste the code to finish connecting.";
+      output.className = "code-box";
+      output.textContent = code;
+      output.style.display = "block";
+      copyBtn.style.display = "inline-block";
+      copyBtn.addEventListener("click", function () {
+        var done = function () {
+          copyBtn.textContent = "Copied";
+          copyBtn.classList.add("done");
+          copyBtn.style.background = "#e9e4fb";
+          copyBtn.style.color = "#6d28d9";
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done, function () { fallbackCopy(); });
+        } else {
+          fallbackCopy();
+        }
+        function fallbackCopy() {
+          var ta = document.createElement("textarea");
+          ta.value = code;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+    } else if (error) {
+      message.textContent = "The sign-in did not complete.";
+      output.className = "error-box";
+      output.textContent = error + (errorDescription ? ": " + errorDescription : "");
+      output.style.display = "block";
+    }
+  })();
+</script>
+</body>
+</html>
